@@ -7,8 +7,16 @@ export const api = axios.create({
   },
 });
 
+/** Token of an offline demo session (no backend reachable): pages show their sample data. */
+export const OFFLINE_DEMO_TOKEN = 'demo-offline';
+export const isOfflineDemo = () => localStorage.getItem('smartCampusToken') === OFFLINE_DEMO_TOKEN;
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('smartCampusToken');
+  // Offline demo: don't wait for a backend that isn't there; fail fast so pages use sample data.
+  if (token === OFFLINE_DEMO_TOKEN) {
+    return Promise.reject(new Error('Demo mode: showing sample data. Changes are not saved.'));
+  }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -64,4 +72,13 @@ export const mock = {
   serviceRequests: [
     { requestId: 1, title: 'Wi-Fi not working in lab', department: 'ICT Department', category: 'IT Support', priority: 'MEDIUM', status: 'PENDING', createdAt: '2026-06-20 21:56' },
   ],
+};
+
+/** One-click demo accounts, one per role (the same seeded users listed in the README). */
+export const DEMO_ACCOUNTS = {
+  student: { username: 'student@campus.local', password: 'student123', role: 'STUDENT', label: 'Student' },
+  lecturer: { username: 'lecturer@campus.local', password: 'lecturer123', role: 'LECTURER', label: 'Lecturer' },
+  staff: { username: 'staff@campus.local', password: 'staff123', role: 'STAFF', label: 'Staff' },
+  manager: { username: 'manager@campus.local', password: 'manager123', role: 'DEPARTMENT_MANAGER', label: 'Department Manager' },
+  admin: { username: 'admin@campus.local', password: 'admin123', role: 'ADMIN', label: 'Administrator' },
 };

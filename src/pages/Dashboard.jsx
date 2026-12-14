@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, BookOpen, CalendarCheck, DoorOpen, Wrench, Bell, UsersRound, Clock } from 'lucide-react';
-import { api, apiError, mock } from '../services/api';
+import { api, apiError, mock, isOfflineDemo } from '../services/api';
 import StatCard from '../components/StatCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { profileFor } from '../services/roles.js';
@@ -17,7 +17,7 @@ export default function Dashboard({ adminOnly = false }) {
         setStats(response.data);
         setNotice('');
       })
-      .catch((err) => setNotice(`Showing fallback stats because backend is offline: ${apiError(err)}`));
+      .catch((err) => { if (!isOfflineDemo()) setNotice(`Showing sample figures because the server didn't answer: ${apiError(err)}`); });
   }, []);
 
   const allCards = {

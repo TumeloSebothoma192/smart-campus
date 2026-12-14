@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { api, apiError, unwrap } from '../services/api';
+import { api, apiError, unwrap, DEMO_ACCOUNTS, OFFLINE_DEMO_TOKEN } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -41,6 +41,35 @@ export function AuthProvider({ children }) {
     }
   }
 
+  /**
+   * One-click demo sign-in for a role. Uses the real backend when it answers; when
+   * no backend is reachable (the hosted demo), opens an offline demo session so the
+   * app runs on its built-in sample data instead of failing at the login screen.
+   */
+  async function demoLogin(roleKey) {
+    const demo = DEMO_ACCOUNTS[roleKey] || DEMO_ACCOUNTS.student;
+    setLoading(true);
+    setError('');
+    try {
+      const data = unwrap(await api.post('/api/auth/login', { username: demo.username, password: demo.password }, { timeout: 6000 }));
+      if (!data?.token || !data?.user) throw new Error('no session');
+      localStorage.setItem('smartCampusToken', data.token);
+      localStorage.setItem('smartCampusUser', JSON.stringify(data.user));
+      setToken(data.token);
+      setUser(data.user);
+      return data.user;
+    } catch {
+      const offline = { id: `demo-${roleKey}`, fullName: `${demo.label} (demo)`, email: demo.username, role: demo.role, demo: true };
+      localStorage.setItem('smartCampusToken', OFFLINE_DEMO_TOKEN);
+      localStorage.setItem('smartCampusUser', JSON.stringify(offline));
+      setToken(OFFLINE_DEMO_TOKEN);
+      setUser(offline);
+      return offline;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function register(payload) {
     setLoading(true);
     setError('');
@@ -74,6 +103,8 @@ export function AuthProvider({ children }) {
     loading,
     error,
     login,
+    demoLogin,
+    isDemo: token === OFFLINE_DEMO_TOKEN || Boolean(user?.email?.endsWith('@campus.local')),
     register,
     logout,
   }), [token, user, loading, error]);
