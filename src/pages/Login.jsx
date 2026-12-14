@@ -3,18 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LockKeyhole, School } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const demos = [
-  ['admin@campus.local', 'admin123'],
-  ['lecturer@campus.local', 'lecturer123'],
-  ['manager@campus.local', 'manager123'],
-  ['staff@campus.local', 'staff123'],
-  ['student@campus.local', 'student123'],
-];
+import { DEMO_ACCOUNTS } from '../services/api.js';
 
 export default function Login() {
   const [form, setForm] = useState({ username: 'admin@campus.local', password: 'admin123' });
   const [localError, setLocalError] = useState('');
-  const { login, loading } = useAuth();
+  const { login, demoLogin, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const expired = new URLSearchParams(location.search).get('expired');
@@ -60,10 +54,16 @@ export default function Login() {
           <input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
           <button className="primary-button" disabled={loading}>{loading ? 'Signing in...' : 'Open Dashboard'}</button>
         </form>
+        <p className="demo-heading">Or try it instantly as:</p>
         <div className="demo-list">
-          {demos.map(([username, password]) => (
-            <button key={username} type="button" onClick={() => setForm({ username, password })}>
-              {username}
+          {Object.entries(DEMO_ACCOUNTS).map(([key, demo]) => (
+            <button key={key} type="button" disabled={loading}
+              onClick={async () => {
+                setLocalError('');
+                try { await demoLogin(key); navigate('/dashboard', { replace: true }); }
+                catch (err) { setLocalError(err.message); }
+              }}>
+              {demo.label}
             </button>
           ))}
         </div>

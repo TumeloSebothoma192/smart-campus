@@ -61,3 +61,12 @@ export function apiError(error) {
   return error?.message || 'Request failed';
 }
 
+
+/** One-click demo accounts, one per role (the seeded users listed in the README). */
+export const DEMO_ACCOUNTS = {
+  student: { username: 'student@campus.local', password: 'student123', label: 'Student' },
+  lecturer: { username: 'lecturer@campus.local', password: 'lecturer123', label: 'Lecturer' },
+  staff: { username: 'staff@campus.local', password: 'staff123', label: 'Staff' },
+  manager: { username: 'manager@campus.local', password: 'manager123', label: 'Department Manager' },
+  admin: { username: 'admin@campus.local', password: 'admin123', label: 'Administrator' },
+};
