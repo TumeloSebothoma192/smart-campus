@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /admin-stats
+
+Sitemap: https://portfolio-six-bice-5lh3it3mor.vercel.app/sitemap.xml
