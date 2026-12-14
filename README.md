@@ -4,6 +4,10 @@ A campus service management system built in an Agile team at Tshwane University 
 
 **Live demo:** [portfolio-six-bice-5lh3it3mor.vercel.app](https://portfolio-six-bice-5lh3it3mor.vercel.app) · **Case study:** [tumelosebothoma.vercel.app/projects/smart-campus](https://tumelosebothoma.vercel.app/projects/smart-campus)
 
+**Try it instantly:** open the [live demo](https://portfolio-six-bice-5lh3it3mor.vercel.app/login) and pick a role (Student, Lecturer, Staff, Department Manager or Administrator) to sign straight in. Or go straight to the [student dashboard](https://portfolio-six-bice-5lh3it3mor.vercel.app/demo?role=student).
+
+![Smart Campus sign-in with one-click role demos](public/og-image.jpg)
+
 This repository is the **React + Vite frontend**. It talks to a Java EE backend (REST APIs over a SQL database).
 
 ## What I worked on
@@ -21,7 +25,7 @@ This repository is the **React + Vite frontend**. It talks to a Java EE backend 
 
 ## Demo accounts
 
-These are seeded demo users for trying the app:
+The role buttons on the sign-in page use these seeded demo users:
 
 | Role | Email | Password |
 |---|---|---|
