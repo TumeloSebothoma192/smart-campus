@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { DEMO_ACCOUNTS } from '../services/api.js';
 
 export default function Login() {
-  const [form, setForm] = useState({ username: 'admin@campus.local', password: 'admin123' });
+  const [form, setForm] = useState({ username: '', password: '' });
   const [localError, setLocalError] = useState('');
   const { login, demoLogin, loading } = useAuth();
   const navigate = useNavigate();
@@ -48,10 +48,10 @@ export default function Login() {
         {localError && <div className="alert error">{localError}</div>}
         {slow && <div className="alert warning">Waking up the demo server. The first sign-in can take up to a minute.</div>}
         <form className="form-stack" onSubmit={submit}>
-          <label>Username or email</label>
-          <input value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} required />
-          <label>Password</label>
-          <input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
+          <label htmlFor="login-username">Username or email</label>
+          <input id="login-username" autoComplete="username" placeholder="you@campus.local" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} required />
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" type="password" autoComplete="current-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
           <button className="primary-button" disabled={loading}>{loading ? 'Signing in...' : 'Open Dashboard'}</button>
         </form>
         <p className="demo-heading">Or try it instantly as:</p>
