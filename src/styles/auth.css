@@ -121,3 +121,20 @@
     min-height: auto;
   }
 }
+
+.demo-heading {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.demo-list button {
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.demo-list button:hover:not(:disabled),
+.demo-list button:focus-visible {
+  border-color: var(--sky);
+  background: rgba(56, 189, 248, 0.14);
+}

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { api, apiError, unwrap } from '../services/api';
+import { DEMO_ACCOUNTS } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -45,6 +46,12 @@ export function AuthProvider({ children }) {
     }
   }
 
+  /** One-click sign-in to a role's demo account (student, lecturer, staff, manager, admin). */
+  function demoLogin(roleKey) {
+    const demo = DEMO_ACCOUNTS[roleKey] || DEMO_ACCOUNTS.student;
+    return login({ username: demo.username, password: demo.password });
+  }
+
   async function register(payload) {
     setLoading(true);
     setError('');
@@ -78,6 +85,7 @@ export function AuthProvider({ children }) {
     loading,
     error,
     login,
+    demoLogin,
     register,
     logout,
   }), [token, user, loading, error]);
