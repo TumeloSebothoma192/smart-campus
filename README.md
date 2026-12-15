@@ -8,6 +8,17 @@ A campus service management system built in an Agile team at Tshwane University 
 
 ![Smart Campus sign-in with one-click role demos](public/og-image.jpg)
 
+## At a glance
+
+| | |
+|---|---|
+| **Who it's for** | Students, lecturers, staff, department managers and administrators on a university campus |
+| **The problem** | Room bookings, maintenance reports, appointments and timetables lived in different places, or on paper |
+| **My part (team project)** | Requirements and system design with the team; the React frontend: role-based dashboards and request flows; integration with the Java EE REST backend |
+| **Result so far** | Live demo with one-click sign-in for every role; booking rules covered by tests |
+| **Next** | Server-side clash check for bookings, a room calendar view, QR check-in that frees no-show rooms |
+| **60-second walkthrough** | _Coming soon: add the video link here_ |
+
 This repository is the **React + Vite frontend**. It talks to a Java EE backend (REST APIs over a SQL database).
 
 ## What I worked on
