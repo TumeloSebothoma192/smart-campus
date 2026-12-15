@@ -35,6 +35,16 @@ The role buttons on the sign-in page use these seeded demo users:
 | Staff | staff@campus.local | staff123 |
 | Student | student@campus.local | student123 |
 
+## What a person can do
+
+- **See their own numbers** on the dashboard: rooms free to book, upcoming bookings, unread messages, open issues (admins see campus-wide totals).
+- **Book a room in one step** from the rooms list. The form explains a bad slot in plain words (end before start, already past, longer than 8 hours) and stops a double booking of a room you already hold, before it reaches the server.
+- **Read dates as dates** ("Tue 16 Dec, 10:00"), and only see Cancel on bookings that can still be cancelled.
+
+## Tests
+
+`npm test` runs the booking and dashboard rules (`src/services/campusRules.js`) with Vitest. CI runs the tests and the production build on every push.
+
 ## Run locally
 
 ```bash
