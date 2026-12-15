@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, apiError } from '../services/api';
 import { canCancel, findClash, formatWhen, validateBooking } from '../services/campusRules.js';
+import WeekView from '../components/WeekView.jsx';
 
 export default function Bookings() {
   const [params] = useSearchParams();
@@ -67,7 +68,8 @@ export default function Bookings() {
       <PageTitle title="Room Bookings" text="Book rooms and manage your reservations." />
       {notice && <div className="alert warning" role="alert">{notice}</div>}
       {saved && <div className="alert success" role="status">{saved}</div>}
-      <form className="panel form-grid" onSubmit={createBooking}>
+      <WeekView bookings={bookings} onPick={(startTime, endTime) => { setForm((f) => ({ ...f, startTime, endTime })); setNotice(''); setSaved(''); document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth' }); }} />
+      <form id="booking-form" className="panel form-grid" onSubmit={createBooking}>
         <label>Room
           {rooms.length ? (
             <select value={roomId} onChange={(e) => setRoomId(e.target.value)} required>

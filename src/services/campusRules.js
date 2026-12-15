@@ -68,3 +68,43 @@ export function personalSources(role) {
     },
   };
 }
+
+// ---- Week calendar -------------------------------------------------------------------------
+export const DAY_START = 7;
+export const DAY_END = 21;
+const pad = (n) => String(n).padStart(2, '0');
+/** "2026-12-14T09:00" in local time, the format datetime-local inputs use. */
+export const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** Monday 00:00 of the week that contains `date`. */
+export function startOfWeek(date = new Date()) {
+  const d = new Date(toDate(date));
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+/**
+ * Seven days, each with the active bookings that touch its 07:00-21:00 window, placed as
+ * percentages of that window so the view can draw them as blocks.
+ */
+export function weekLayout(bookings = [], weekStart = startOfWeek()) {
+  const span = (DAY_END - DAY_START) * 60;
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(weekStart);
+    day.setDate(day.getDate() + i);
+    const open = new Date(day); open.setHours(DAY_START, 0, 0, 0);
+    const close = new Date(day); close.setHours(DAY_END, 0, 0, 0);
+    const items = bookings
+      .filter((b) => !isCancelled(b) && toDate(b.startTime) < close && toDate(b.endTime) > open)
+      .map((b) => {
+        const from = Math.max(toDate(b.startTime), open);
+        const to = Math.min(toDate(b.endTime), close);
+        return {
+          id: b.id, label: b.roomName || `Room ${b.roomId}`, purpose: b.purpose,
+          top: ((from - open) / 60_000 / span) * 100, height: ((to - from) / 60_000 / span) * 100,
+        };
+      });
+    return { date: day, items };
+  });
+}
