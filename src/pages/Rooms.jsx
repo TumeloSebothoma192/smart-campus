@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { api, apiError } from '../services/api';
 import { useAuth } from '../context/AuthContext.jsx';
 import { canAdmin } from '../services/roles.js';
+import { Link } from 'react-router-dom';
+import { availabilityLabel } from '../services/campusRules.js';
 
 export default function Rooms() {
   const { user } = useAuth();
@@ -55,10 +57,14 @@ export default function Rooms() {
           <button className="primary-button full-span">Create Room</button>
         </form>
       )}
-      <DataTable columns={isAdmin ? ['Name', 'Type', 'Building', 'Capacity', 'Available', ''] : ['Name', 'Type', 'Building', 'Capacity', 'Available']} rows={rooms.map((room) => isAdmin ? [
-        room.name, room.type, room.building, room.capacity, room.isAvailable,
-        <button className="danger-button" onClick={() => deleteRoom(room.id)}>Delete</button>,
-      ] : [room.name, room.type, room.building, room.capacity, room.isAvailable])} />
+      <DataTable columns={['Name', 'Type', 'Building', 'Capacity', 'Status', '']} empty="No rooms yet." rows={rooms.map((room) => [
+        room.name, room.type, room.building, room.capacity,
+        <span className={`status-pill ${availabilityLabel(room.isAvailable) === 'Available' ? 'ok' : 'busy'}`}>{availabilityLabel(room.isAvailable)}</span>,
+        <span className="row-actions">
+          <Link className="secondary-button" to={`/bookings?room=${room.id}`}>Book</Link>
+          {isAdmin && <button className="danger-button" onClick={() => deleteRoom(room.id)}>Delete</button>}
+        </span>,
+      ])} />
     </section>
   );
 }
@@ -67,12 +73,12 @@ function PageTitle({ title, text }) {
   return <div className="page-heading"><span>Campus Resource</span><h2>{title}</h2><p>{text}</p></div>;
 }
 
-function DataTable({ columns, rows }) {
+function DataTable({ columns, rows, empty }) {
   return (
     <div className="table-card">
       <table>
         <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
-        <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
+        <tbody>{rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>) : <tr><td colSpan={columns.length}>{empty}</td></tr>}</tbody>
       </table>
     </div>
   );

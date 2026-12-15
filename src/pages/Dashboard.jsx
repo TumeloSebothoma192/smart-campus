@@ -5,6 +5,7 @@ import { api, apiError } from '../services/api';
 import StatCard from '../components/StatCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { profileFor } from '../services/roles.js';
+import { formatWhen, personalSources, upcomingBookings } from '../services/campusRules.js';
 
 export default function Dashboard({ adminOnly = false }) {
   const { user } = useAuth();
@@ -14,6 +15,27 @@ export default function Dashboard({ adminOnly = false }) {
   // see made-up numbers labelled "backend is offline"; they now get shortcut cards instead.
   const [stats, setStats] = useState(null);
   const [notice, setNotice] = useState('');
+  // Everyone else sees their own numbers: unread messages, upcoming bookings, open issues.
+  const [mine, setMine] = useState({});
+  const [nextBooking, setNextBooking] = useState(null);
+
+  useEffect(() => {
+    if (isAdmin || !user) return;
+    const sources = personalSources(user.role);
+    const names = profile.cards.filter((name) => sources[name]);
+    Promise.allSettled(names.map((name) => api.get(sources[name].url))).then((results) => {
+      const counts = {};
+      results.forEach((r, i) => {
+        const src = sources[names[i]];
+        if (r.status === 'fulfilled') {
+          const list = r.value.data?.[src.key] || [];
+          counts[names[i]] = src.count(list);
+          if (names[i] === 'Bookings') setNextBooking(upcomingBookings(list)[0] || null);
+        }
+      });
+      setMine(counts);
+    });
+  }, [isAdmin, user, profile.cards]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -43,7 +65,11 @@ export default function Dashboard({ adminOnly = false }) {
     Notifications: ['Notifications', stats?.notifications, 'campus messages', <Bell />, '/notifications'],
     Timetables: ['Timetables', stats?.timetables, 'scheduled sessions', <BarChart3 />, '/timetable'],
   };
-  const cards = profile.cards.map((name) => allCards[name]).filter(Boolean);
+  const personal = isAdmin ? {} : personalSources(user?.role);
+  const cards = profile.cards.map((name) => allCards[name]).filter(Boolean)
+    .map(([title, value, detail, icon, to]) => (isAdmin
+      ? [title, value ?? '…', detail, icon, to]
+      : [title, mine[title] ?? '—', personal[title]?.detail || detail, icon, to]));
 
   return (
     <section className={`page-grid role-dashboard role-${profile.tone}`}>
@@ -60,11 +86,19 @@ export default function Dashboard({ adminOnly = false }) {
       {notice && <div className="alert warning">{notice}</div>}
       <div className="stat-grid">
         {cards.map(([title, value, detail, icon, to]) => {
-          const card = <StatCard key={title} title={title} value={isAdmin ? (value ?? '…') : 'Open'} detail={detail} icon={icon} />;
+          const card = <StatCard key={title} title={title} value={value} detail={detail} icon={icon} />;
           return to ? <Link key={title} to={to} className="stat-link">{card}</Link> : card;
         })}
       </div>
       <div className="role-workspace">
+        {!isAdmin && profile.cards.includes('Bookings') && (
+          <article className="dashboard-panel">
+            <h3>Your next booking</h3>
+            {nextBooking
+              ? <p><b>{nextBooking.roomName || `Room ${nextBooking.roomId}`}</b>, {formatWhen(nextBooking.startTime)} to {formatWhen(nextBooking.endTime)}: {nextBooking.purpose}</p>
+              : <p>Nothing booked yet. <Link to="/rooms">Find a free room</Link>.</p>}
+          </article>
+        )}
         <article className="dashboard-panel">
           <h3>{workspaceTitle(user?.role)}</h3>
           <p>{workspaceCopy(user?.role)}</p>
